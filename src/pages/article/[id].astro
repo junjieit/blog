@@ -1,0 +1,102 @@
+---
+import { getCollection, render } from 'astro:content'
+import Header from '../../components/Header.astro'
+import Toc from '../../components/Toc.astro'
+import Layout from '../../layouts/Layout.astro'
+import { toDateString } from '../../utils/date'
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts')
+  return posts.map((post) => ({ params: { id: post.id } }))
+}
+
+const { id } = Astro.params
+const posts = await getCollection('posts')
+const post = posts.find((entry) => entry.id === id)
+
+if (!post) {
+  throw new Error(`文章不存在: ${id}`)
+}
+
+const { Content, headings } = await render(post)
+const publishedAt = toDateString(post.data.date)
+---
+
+<Layout title={post.data.title} description={`${post.data.title}（${publishedAt}）`} type="article">
+  <Header title={post.data.title} mainClass="w-11/12 max-w-7xl mx-auto md:w-11/12 pt-4" showBack />
+  <main class="w-11/12 max-w-7xl mx-auto md:w-11/12">
+    <div class="flex">
+      <article class="article-content">
+        <Content />
+      </article>
+      <aside class="sticky top-2 h-max pl-12 hidden sm:block w-64 shrink-0 text-sm">
+        <Toc headings={headings} />
+      </aside>
+    </div>
+  </main>
+
+  <script is:inline>
+    ;(() => {
+      const back = document.querySelector('[data-back]')
+      if (back) {
+        back.addEventListener('click', (event) => {
+          const referrer = document.referrer
+          if (!referrer) return
+          try {
+            if (new URL(referrer).origin === location.origin) {
+              event.preventDefault()
+              history.back()
+            }
+          } catch {}
+        })
+      }
+
+      const toc = document.querySelector('[data-toc]')
+      if (!toc) return
+
+      const links = new Map()
+      for (const link of toc.querySelectorAll('a[href^="#"]')) {
+        const raw = link.getAttribute('href').slice(1)
+        try {
+          links.set(decodeURIComponent(raw), link)
+        } catch {
+          links.set(raw, link)
+        }
+      }
+
+      const headings = document.querySelectorAll(
+        '.article-content h1[id], .article-content h2[id], .article-content h3[id], .article-content h4[id], .article-content h5[id], .article-content h6[id]',
+      )
+      if (!headings.length) return
+
+      let active = ''
+      const setActive = (id) => {
+        if (id === active) return
+        active = id
+        for (const [key, link] of links) {
+          link.classList.toggle('is-active', key === id)
+        }
+      }
+
+      let ticking = false
+      const update = () => {
+        ticking = false
+        let current = headings[0].id
+        for (const heading of headings) {
+          if (heading.getBoundingClientRect().top > 40) break
+          current = heading.id
+        }
+        setActive(current)
+      }
+      const onScroll = () => {
+        if (ticking) return
+        ticking = true
+        requestAnimationFrame(update)
+      }
+
+      update()
+      addEventListener('scroll', onScroll, { passive: true })
+      addEventListener('resize', onScroll, { passive: true })
+    })()
+  </script>
+</Layout>

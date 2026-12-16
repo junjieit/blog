@@ -1,0 +1,48 @@
+---
+import type { MarkdownHeading } from 'astro'
+import TocItem from './TocItem.astro'
+
+interface TocNode {
+  text: string
+  slug: string
+  depth: number
+  children: TocNode[]
+}
+
+interface Props {
+  headings: MarkdownHeading[]
+}
+
+const { headings } = Astro.props
+
+const roots: TocNode[] = []
+const stack: TocNode[] = []
+
+for (const heading of headings) {
+  const node: TocNode = {
+    text: heading.text,
+    slug: heading.slug,
+    depth: heading.depth,
+    children: [],
+  }
+  while (stack.length > 0 && stack[stack.length - 1].depth >= heading.depth) {
+    stack.pop()
+  }
+  if (stack.length > 0) {
+    stack[stack.length - 1].children.push(node)
+  } else {
+    roots.push(node)
+  }
+  stack.push(node)
+}
+---
+
+{roots.length > 0 && (
+  <nav aria-label="目录" data-toc>
+    <ul class="leading-7">
+      {roots.map((node) => (
+        <TocItem node={node} />
+      ))}
+    </ul>
+  </nav>
+)}

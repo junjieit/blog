@@ -1,0 +1,191 @@
+---
+import { getCategoryList, getCategoryUrl } from '../utils/posts'
+
+interface Props {
+  title?: string
+  mainClass?: string
+  showBack?: boolean
+}
+
+const { title = 'JunJie', mainClass = '', showBack = false } = Astro.props
+const categoryList = await getCategoryList()
+---
+
+<header class="header-wave-wrap overflow-hidden text-white bg-[linear-gradient(60deg,rgba(84,58,183,1)_0%,rgba(0,172,193,1)_100%)]">
+  <div class={mainClass}>
+    <input id="nav-toggle" type="checkbox" class="peer sr-only" />
+
+    {showBack && (
+      <div class="flex justify-between items-center mb-4 sm:hidden">
+        <a href="/" aria-label="返回上一页" class="cursor-pointer" data-back>
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 -960 960 960"
+            width="28"
+            height="28"
+            fill="currentColor"
+          >
+            <path d="M480-160 160-480l320-320 42 42-248 248h526v60H274l248 248-42 42Z" />
+          </svg>
+        </a>
+        <label for="nav-toggle" class="menu-btn sm:hidden" aria-label="打开菜单">
+          <span></span>
+          <span></span>
+          <span></span>
+        </label>
+      </div>
+    )}
+
+    <div class="flex justify-between items-center pt-4">
+      <a
+        href="/"
+        class:list={[
+          'font-bold leading-tight break-words',
+          showBack ? 'text-[1.75rem] sm:text-4xl' : 'text-4xl',
+        ]}
+      >
+        {title}
+      </a>
+      {!showBack && (
+        <label for="nav-toggle" class="menu-btn sm:hidden" aria-label="打开菜单">
+          <span></span>
+          <span></span>
+          <span></span>
+        </label>
+      )}
+    </div>
+
+    <nav class="grid grid-rows-[0fr] transition-[grid-template-rows] duration-200 ease-out peer-checked:grid-rows-[1fr] sm:grid-rows-[1fr]">
+      <div class="overflow-hidden">
+        <ul class="flex flex-col items-end gap-4 pt-4 sm:flex-row sm:items-center sm:justify-end sm:gap-6">
+          {categoryList.map((category) => {
+            const href = getCategoryUrl(category)
+            const isCurrent = Astro.url.pathname === href
+            return (
+              <li>
+                <a href={href} aria-current={isCurrent ? 'page' : undefined}>
+                  {category}
+                </a>
+              </li>
+            )
+          })}
+        </ul>
+      </div>
+    </nav>
+  </div>
+
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 24 150 28"
+    preserveAspectRatio="none"
+    shape-rendering="auto"
+    class="header-wave block w-full h-12 md:h-28"
+    aria-hidden="true"
+  >
+    <defs>
+      <path
+        id="gentle-wave"
+        d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v44h-352z"
+      ></path>
+    </defs>
+    <g>
+      <use href="#gentle-wave" x="48" y="0" fill="rgba(255,255,255,0.7)"></use>
+      <use href="#gentle-wave" x="48" y="3" fill="rgba(255,255,255,0.5)"></use>
+      <use href="#gentle-wave" x="48" y="5" fill="rgba(255,255,255,0.3)"></use>
+      <use href="#gentle-wave" x="48" y="7" fill="#fff"></use>
+    </g>
+  </svg>
+</header>
+
+<style>
+  nav a {
+    opacity: 0.85;
+    text-underline-offset: 6px;
+    transition: opacity 150ms ease;
+  }
+
+  nav a:hover {
+    opacity: 1;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+  }
+
+  nav a[aria-current='page'] {
+    opacity: 1;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+  }
+
+  .menu-btn {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    width: 28px;
+    height: 28px;
+    cursor: pointer;
+  }
+
+  @media (min-width: 40rem) {
+    .menu-btn {
+      display: none;
+    }
+  }
+
+  .menu-btn span {
+    display: block;
+    width: 100%;
+    height: 2px;
+    border-radius: 2px;
+    background: #fff;
+    transition:
+      transform 150ms ease,
+      opacity 150ms ease;
+  }
+
+  #nav-toggle:checked ~ div .menu-btn span:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+
+  #nav-toggle:checked ~ div .menu-btn span:nth-child(2) {
+    opacity: 0;
+  }
+
+  #nav-toggle:checked ~ div .menu-btn span:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+
+  @keyframes move-forever {
+    0% {
+      transform: translate3d(-90px, 0, 0);
+    }
+    100% {
+      transform: translate3d(85px, 0, 0);
+    }
+  }
+
+  .header-wave use {
+    animation: move-forever 25s cubic-bezier(0.55, 0.5, 0.45, 0.5) infinite;
+  }
+
+  .header-wave use:nth-child(1) {
+    animation-delay: -2s;
+    animation-duration: 7s;
+  }
+
+  .header-wave use:nth-child(2) {
+    animation-delay: -3s;
+    animation-duration: 10s;
+  }
+
+  .header-wave use:nth-child(3) {
+    animation-delay: -4s;
+    animation-duration: 13s;
+  }
+
+  .header-wave use:nth-child(4) {
+    animation-delay: -5s;
+    animation-duration: 20s;
+  }
+</style>

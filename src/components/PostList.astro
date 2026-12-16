@@ -1,0 +1,33 @@
+---
+import { formatDate, getYear, toDateString } from '../utils/date'
+import { getPostUrl, type Post } from '../utils/posts'
+
+interface Props {
+  posts: Post[]
+}
+
+const { posts } = Astro.props
+---
+
+<div class="flex-1">
+  {posts.map((post, index) => {
+    const year = getYear(post.data.date)
+    const previousYear = index > 0 ? getYear(posts[index - 1].data.date) : null
+    return (
+      <>
+        {year !== previousYear && <div class="text-3xl font-bold text-slate-500 mb-2">{year}</div>}
+        <div class="mt-4 flex justify-between items-center">
+          <a href={getPostUrl(post.id)} class="font-medium">
+            {post.data.title}
+          </a>
+          <time
+            datetime={toDateString(post.data.date)}
+            class="text-slate-500 ml-4 whitespace-nowrap"
+          >
+            {formatDate(post.data.date)}
+          </time>
+        </div>
+      </>
+    )
+  })}
+</div>

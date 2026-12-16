@@ -1,0 +1,29 @@
+---
+import Self from './TocItem.astro'
+
+interface TocNode {
+  text: string
+  slug: string
+  depth: number
+  children: TocNode[]
+}
+
+interface Props {
+  node: TocNode
+}
+
+const { node } = Astro.props
+---
+
+<li class="leading-7">
+  <a href={`#${node.slug}`} class="toc-link">
+    {node.text}
+  </a>
+  {node.children.length > 0 && (
+    <ul class="ml-4">
+      {node.children.map((child) => (
+        <Self node={child} />
+      ))}
+    </ul>
+  )}
+</li>
