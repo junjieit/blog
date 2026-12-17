@@ -2,6 +2,11 @@ import { toDateString } from './date'
 
 export const SITE_NAME = 'JunJie'
 export const SITE_LANGUAGE = 'zh-CN'
+export const SITE_AUTHOR = {
+  '@type': 'Person',
+  name: SITE_NAME,
+  sameAs: ['https://github.com/junjieit'],
+}
 
 export function absoluteUrl(pathname: string, site?: URL): string {
   if (/^https?:\/\//i.test(pathname)) return pathname
@@ -58,7 +63,7 @@ export function buildWebsiteJsonLd({ site, description }: WebsiteJsonLdOptions) 
     url: site ? new URL('/', site).href : undefined,
     description,
     inLanguage: SITE_LANGUAGE,
-    author: { '@type': 'Person', name: SITE_NAME },
+    author: SITE_AUTHOR,
   }
 }
 
@@ -82,7 +87,7 @@ export function buildArticleJsonLd({ site, title, description, url, date, tags }
     dateModified: published,
     inLanguage: SITE_LANGUAGE,
     mainEntityOfPage: absoluteUrl(url, site),
-    author: { '@type': 'Person', name: SITE_NAME },
+    author: SITE_AUTHOR,
     publisher: { '@type': 'Person', name: SITE_NAME },
     keywords: tags?.length ? tags.join(',') : undefined,
   }
