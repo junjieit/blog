@@ -1,4 +1,5 @@
 import { existsSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { defineConfig } from 'astro/config'
 import rehypeAutolinkHeadings from 'rehype-autolink-headings'
 import rehypeSlug from 'rehype-slug'
@@ -15,7 +16,27 @@ const chromeCandidates = [
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
 ].filter(Boolean)
 
-const executablePath = chromeCandidates.find((candidate) => existsSync(candidate))
+const require = createRequire(import.meta.url)
+
+function resolveExecutablePath() {
+  const systemPath = chromeCandidates.find((candidate) => existsSync(candidate))
+  if (systemPath) return systemPath
+
+  // Playwright 自带的 Chromium，用于没有系统 Chrome 的构建环境（如 Vercel）
+  try {
+    const { chromium } = require('playwright')
+    const bundledPath = chromium.executablePath()
+    if (existsSync(bundledPath)) return bundledPath
+  } catch {}
+
+  return undefined
+}
+
+const executablePath = resolveExecutablePath()
+
+if (!executablePath) {
+  console.warn('[blog] 未找到 Chrome/Chromium，Mermaid 代码块将输出为普通代码块（不会中断构建）。')
+}
 
 const headingLinkIcon = {
   type: 'element',
@@ -64,12 +85,23 @@ function rehypeMermaidSafe(options) {
   }
 }
 
+// 文章标题来自 frontmatter / Header，正文里的首个一级标题不再重复输出
+function remarkStripLeadingHeading() {
+  return (tree) => {
+    const first = tree.children.find((node) => node.type !== 'yaml')
+    if (first && first.type === 'heading' && first.depth === 1) {
+      tree.children.splice(tree.children.indexOf(first), 1)
+    }
+  }
+}
+
 export default defineConfig({
   output: 'static',
   build: {
     format: 'directory',
   },
   markdown: {
+    remarkPlugins: [remarkStripLeadingHeading],
     syntaxHighlight: {
       type: 'shiki',
       excludeLangs: ['mermaid'],

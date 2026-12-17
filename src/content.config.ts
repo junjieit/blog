@@ -16,4 +16,18 @@ const posts = defineCollection({
   }),
 })
 
-export const collections = { posts }
+const skills = defineCollection({
+  loader: glob({
+    pattern: '*/SKILL.md',
+    base: './skills',
+    generateId: ({ entry }) => entry.replace(/\/SKILL\.md$/, ''),
+  }),
+  schema: z.object({
+    name: z.string(),
+    description: z.string(),
+    license: z.string().optional(),
+    metadata: z.record(z.string(), z.unknown()).optional(),
+  }),
+})
+
+export const collections = { posts, skills }

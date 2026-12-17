@@ -1,34 +1,79 @@
 ---
 import { getCollection, render } from 'astro:content'
 import Header from '../../components/Header.astro'
+import InstallCommand from '../../components/InstallCommand.astro'
 import Toc from '../../components/Toc.astro'
 import Layout from '../../layouts/Layout.astro'
 import { toDateString } from '../../utils/date'
+import { getPostTags, getPostUrl, getRelatedPosts, getTagUrl } from '../../utils/posts'
+import { getInstallCommand, getSkillTitle } from '../../utils/skills'
 
 export async function getStaticPaths() {
-  const posts = await getCollection('posts')
-  return posts.map((post) => ({ params: { id: post.id } }))
+  const [posts, skills] = await Promise.all([getCollection('posts'), getCollection('skills')])
+  const postIds = new Set(posts.map((post) => post.id))
+  const skillPaths = skills.map((skill) => {
+    if (postIds.has(skill.id)) {
+      throw new Error(`Skill 与文章 slug 冲突: ${skill.id}`)
+    }
+    return { params: { id: skill.id } }
+  })
+  return [...posts.map((post) => ({ params: { id: post.id } })), ...skillPaths]
 }
 
 const { id } = Astro.params
-const posts = await getCollection('posts')
+const [posts, skills] = await Promise.all([getCollection('posts'), getCollection('skills')])
 const post = posts.find((entry) => entry.id === id)
+const skill = post ? undefined : skills.find((entry) => entry.id === id)
 
-if (!post) {
+if (!post && !skill) {
   throw new Error(`文章不存在: ${id}`)
 }
 
-const { Content, headings } = await render(post)
-const publishedAt = toDateString(post.data.date)
+const { Content, headings } = await render(post ?? skill!)
+const title = post ? post.data.title : getSkillTitle(skill!)
+const description = post
+  ? `${post.data.title}（${toDateString(post.data.date)}）`
+  : skill!.data.description
+const postTags = post ? getPostTags(post) : []
+const related = post ? await getRelatedPosts(post) : []
 ---
 
-<Layout title={post.data.title} description={`${post.data.title}（${publishedAt}）`} type="article">
-  <Header title={post.data.title} mainClass="w-11/12 max-w-7xl mx-auto md:w-11/12 pt-4" showBack />
+<Layout title={title} description={description} type="article">
+  <Header title={title} mainClass="w-11/12 max-w-7xl mx-auto md:w-11/12 pt-4" showBack />
   <main class="w-11/12 max-w-7xl mx-auto md:w-11/12">
     <div class="flex">
-      <article class="article-content">
-        <Content />
-      </article>
+      <div class="min-w-0 flex-1">
+        <article class="article-content">
+          {skill && (
+            <InstallCommand command={getInstallCommand(skill.data.name)} label="安装到你的助手" />
+          )}
+          <Content />
+        </article>
+        {postTags.length > 0 && (
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-sm text-[var(--muted)]">标签</span>
+            {postTags.map((tag) => (
+              <a href={getTagUrl(tag)} class="tag-pill">
+                {tag}
+              </a>
+            ))}
+          </div>
+        )}
+        {related.length > 0 && (
+          <section class="mt-10">
+            <h2 class="text-lg font-semibold">相关文章</h2>
+            <ul class="mt-3 space-y-2 text-sm">
+              {related.map((item) => (
+                <li>
+                  <a href={getPostUrl(item.id)} class="text-[var(--link)] hover:underline">
+                    {item.data.title}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
       <aside class="sticky top-2 h-max pl-12 hidden sm:block w-64 shrink-0 text-sm">
         <Toc headings={headings} />
       </aside>
@@ -48,6 +93,22 @@ const publishedAt = toDateString(post.data.date)
               history.back()
             }
           } catch {}
+        })
+      }
+
+      for (const button of document.querySelectorAll('[data-install] [data-copy]')) {
+        button.addEventListener('click', async () => {
+          const text = button.closest('[data-install]').querySelector('[data-command]').textContent
+          const original = button.textContent
+          try {
+            await navigator.clipboard.writeText(text)
+            button.textContent = '已复制'
+          } catch {
+            button.textContent = '复制失败'
+          }
+          setTimeout(() => {
+            button.textContent = original
+          }, 1500)
         })
       }
 

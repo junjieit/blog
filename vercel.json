@@ -1,0 +1,4 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "dnf install -y libXdamage libXext libdrm libxkbcommon nss libgbm at-spi2-core && npm ci && npx playwright install chromium"
+}

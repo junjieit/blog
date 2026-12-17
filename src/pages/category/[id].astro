@@ -2,7 +2,7 @@
 import Header from '../../components/Header.astro'
 import PostList from '../../components/PostList.astro'
 import Layout from '../../layouts/Layout.astro'
-import { getCategoryList, getSortedPosts } from '../../utils/posts'
+import { getCategoryEntries, getCategoryList } from '../../utils/posts'
 
 export async function getStaticPaths() {
   const categories = await getCategoryList()
@@ -11,14 +11,14 @@ export async function getStaticPaths() {
 
 const { id } = Astro.params
 const category = id ?? ''
-const posts = await getSortedPosts(category)
+const entries = await getCategoryEntries(category)
 ---
 
 <Layout title={category} description={`分类「${category}」下的全部文章`}>
-  <Header mainClass="w-11/12 mx-auto md:w-6/12" />
+  <Header title={category} eyebrow="分类" mainClass="w-11/12 mx-auto md:w-6/12" />
   <main class="w-11/12 mx-auto md:w-6/12">
     <div class="flex mt-6 pb-4">
-      <PostList posts={posts} />
+      <PostList entries={entries} />
     </div>
   </main>
 </Layout>

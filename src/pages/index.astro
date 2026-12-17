@@ -2,16 +2,16 @@
 import Header from '../components/Header.astro'
 import PostList from '../components/PostList.astro'
 import Layout from '../layouts/Layout.astro'
-import { getSortedPosts } from '../utils/posts'
+import { getHomeEntries } from '../utils/posts'
 
-const posts = await getSortedPosts()
+const entries = await getHomeEntries()
 ---
 
 <Layout>
   <Header mainClass="w-11/12 mx-auto md:w-6/12" />
   <main class="w-11/12 mx-auto md:w-6/12">
     <div class="flex mt-6 pb-4">
-      <PostList posts={posts} />
+      <PostList entries={entries} />
     </div>
   </main>
 </Layout>

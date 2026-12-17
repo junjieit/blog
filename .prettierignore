@@ -2,3 +2,4 @@ dist/
 .astro/
 posts/
 package-lock.json
+skills/

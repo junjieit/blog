@@ -238,6 +238,34 @@
   background: var(--inline-code-bg);
 }
 
+.article-content figure[data-install] code {
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  font-size: 13px;
+  line-height: 1.5rem;
+}
+
+.tag-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--inline-code-bg);
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.6;
+  transition:
+    color 150ms ease,
+    border-color 150ms ease;
+}
+
+.tag-pill:hover {
+  color: var(--link);
+  border-color: var(--link);
+}
+
 .article-content pre {
   margin: 1em 0;
   padding: 1rem;

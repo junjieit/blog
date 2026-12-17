@@ -8,6 +8,8 @@ dist/
 # misc
 .DS_Store
 *.log
+__pycache__/
+*.pyc
 .env
 .env.*
 .vercel

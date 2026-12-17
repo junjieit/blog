@@ -3,11 +3,12 @@ import { getCategoryList, getCategoryUrl } from '../utils/posts'
 
 interface Props {
   title?: string
+  eyebrow?: string
   mainClass?: string
   showBack?: boolean
 }
 
-const { title = 'JunJie', mainClass = '', showBack = false } = Astro.props
+const { title = 'JunJie', eyebrow, mainClass = '', showBack = false } = Astro.props
 const categoryList = await getCategoryList()
 ---
 
@@ -37,15 +38,20 @@ const categoryList = await getCategoryList()
     )}
 
     <div class="flex justify-between items-center pt-4">
-      <a
-        href="/"
-        class:list={[
-          'font-bold leading-tight break-words',
-          showBack ? 'text-[1.75rem] sm:text-4xl' : 'text-4xl',
-        ]}
-      >
-        {title}
-      </a>
+      <div>
+        {eyebrow && (
+          <div class="mb-1.5 text-[11px] tracking-[0.25em] text-white/70 uppercase">{eyebrow}</div>
+        )}
+        <a
+          href="/"
+          class:list={[
+            'font-bold leading-tight break-words',
+            showBack ? 'text-[1.75rem] sm:text-4xl' : 'text-4xl',
+          ]}
+        >
+          {title}
+        </a>
+      </div>
       {!showBack && (
         <label for="nav-toggle" class="menu-btn sm:hidden" aria-label="打开菜单">
           <span></span>
@@ -69,6 +75,18 @@ const categoryList = await getCategoryList()
               </li>
             )
           })}
+          <li class="sm:ml-2">
+            <a
+              href="/tags"
+              aria-current={Astro.url.pathname.startsWith('/tag') ? 'page' : undefined}
+              class="tag-nav inline-flex items-center gap-1 rounded-full border border-white/45 px-3 py-1 text-[13px] leading-5"
+            >
+              <span aria-hidden="true" class="text-white/60">
+                #
+              </span>
+              标签
+            </a>
+          </li>
         </ul>
       </div>
     </nav>
@@ -115,6 +133,21 @@ const categoryList = await getCategoryList()
     font-weight: 600;
     text-decoration: underline;
     text-decoration-thickness: 2px;
+  }
+
+  nav a.tag-nav {
+    text-decoration: none;
+    opacity: 0.92;
+  }
+
+  nav a.tag-nav:hover {
+    text-decoration: none;
+    background: rgba(255, 255, 255, 0.14);
+  }
+
+  nav a.tag-nav[aria-current='page'] {
+    text-decoration: none;
+    background: rgba(255, 255, 255, 0.18);
   }
 
   .menu-btn {

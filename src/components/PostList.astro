@@ -1,31 +1,36 @@
 ---
 import { formatDate, getYear, toDateString } from '../utils/date'
-import { getPostUrl, type Post } from '../utils/posts'
+import type { PostSummary } from '../utils/posts'
 
 interface Props {
-  posts: Post[]
+  entries: PostSummary[]
 }
 
-const { posts } = Astro.props
+const { entries } = Astro.props
+
+const groupOf = (entry: PostSummary) => (entry.date ? String(getYear(entry.date)) : 'Skills')
 ---
 
 <div class="flex-1">
-  {posts.map((post, index) => {
-    const year = getYear(post.data.date)
-    const previousYear = index > 0 ? getYear(posts[index - 1].data.date) : null
+  {entries.map((entry, index) => {
+    const group = groupOf(entry)
+    const previousGroup = index > 0 ? groupOf(entries[index - 1]) : null
     return (
       <>
-        {year !== previousYear && <div class="text-3xl font-bold text-slate-500 mb-2">{year}</div>}
+        {group !== previousGroup && (
+          <div class:list={['text-3xl font-bold text-slate-500 mb-2', index > 0 && 'mt-8']}>
+            {group}
+          </div>
+        )}
         <div class="mt-4 flex justify-between items-center">
-          <a href={getPostUrl(post.id)} class="font-medium">
-            {post.data.title}
+          <a href={entry.href} class="font-medium">
+            {entry.title}
           </a>
-          <time
-            datetime={toDateString(post.data.date)}
-            class="text-slate-500 ml-4 whitespace-nowrap"
-          >
-            {formatDate(post.data.date)}
-          </time>
+          {entry.date && (
+            <time datetime={toDateString(entry.date)} class="text-slate-500 ml-4 whitespace-nowrap">
+              {formatDate(entry.date)}
+            </time>
+          )}
         </div>
       </>
     )

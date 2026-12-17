@@ -2,7 +2,7 @@
 title: ECMAScript 标准
 date: 2020-04-02 22:22:43
 tags: ECMAScript
-categories: JAVASCRIPT
+categories: JavaScript
 ---
 
 ## 概述
