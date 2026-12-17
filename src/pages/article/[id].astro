@@ -8,6 +8,7 @@ import Layout from '../../layouts/Layout.astro'
 import { toDateString } from '../../utils/date'
 import { getPostTags, getPostUrl, getRelatedPosts, getTagUrl } from '../../utils/posts'
 import { getInstallCommand, getSkillFiles, getSkillTags, getSkillTitle } from '../../utils/skills'
+import { buildArticleJsonLd, getExcerpt } from '../../utils/seo'
 
 export async function getStaticPaths() {
   const [posts, skills] = await Promise.all([getCollection('posts'), getCollection('skills')])
@@ -32,15 +33,31 @@ if (!post && !skill) {
 
 const { Content, headings } = await render(post ?? skill!)
 const title = post ? post.data.title : getSkillTitle(skill!)
+const date = post ? post.data.date : skill!.data.date
 const description = post
-  ? `${post.data.title}（${toDateString(post.data.date)}）`
+  ? getExcerpt(post.body) || `${post.data.title}（${toDateString(post.data.date)}）`
   : skill!.data.description
 const postTags = post ? getPostTags(post) : skill ? getSkillTags(skill) : []
 const related = post ? await getRelatedPosts(post) : []
 const skillFiles = skill ? await getSkillFiles(skill.id) : []
+const jsonLd = buildArticleJsonLd({
+  site: Astro.site,
+  title,
+  description,
+  url: getPostUrl(id!),
+  date,
+  tags: postTags,
+})
 ---
 
-<Layout title={title} description={description} type="article">
+<Layout
+  title={title}
+  description={description}
+  type="article"
+  publishedTime={date}
+  tags={postTags}
+  jsonLd={jsonLd}
+>
   <Header title={title} mainClass="w-11/12 max-w-7xl mx-auto md:w-11/12 pt-4" showBack />
   <main class="w-11/12 max-w-7xl mx-auto md:w-11/12">
     <div class="flex">

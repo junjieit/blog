@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { defineConfig } from 'astro/config'
+import sitemap from '@astrojs/sitemap'
 import rehypeAutolinkHeadings from 'rehype-autolink-headings'
 import rehypeSlug from 'rehype-slug'
 import rehypeMermaid from 'rehype-mermaid'
@@ -96,9 +97,13 @@ function remarkStripLeadingHeading() {
 }
 
 export default defineConfig({
+  site: 'https://junjiewang.top',
+  integrations: [sitemap()],
   output: 'static',
+  trailingSlash: 'always',
   build: {
     format: 'directory',
+    inlineStylesheets: 'always',
   },
   markdown: {
     remarkPlugins: [remarkStripLeadingHeading],

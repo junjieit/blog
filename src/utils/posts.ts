@@ -53,11 +53,11 @@ export async function getSortedPosts(category?: string): Promise<Post[]> {
 }
 
 export function getPostUrl(id: string): string {
-  return `/article/${encodeURIComponent(id)}`
+  return `/article/${encodeURIComponent(id)}/`
 }
 
 export function getCategoryUrl(category: string): string {
-  return `/category/${encodeURIComponent(category)}`
+  return `/category/${encodeURIComponent(category)}/`
 }
 
 export function toPostSummary(post: Post): PostSummary {
@@ -77,7 +77,7 @@ export function getPostTags(post: Post): string[] {
 }
 
 export function getTagUrl(tag: string): string {
-  return `/tag/${encodeURIComponent(tag.trim().toLowerCase())}`
+  return `/tag/${encodeURIComponent(tag.trim().toLowerCase())}/`
 }
 
 function postToEntry(post: Post): Entry {

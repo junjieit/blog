@@ -103,5 +103,6 @@ npx skills add junjieit/blog --skill flutter-performance
 - 部署完成后在 Vercel 控制台进入 `Analytics` → 选择项目 → `Enable`，统计脚本才会真正返回数据。
 - 本地构建优先使用系统 Chrome，不受 `vercel.json` 影响。
 - 若 Vercel 构建日志出现 `[blog] 未找到 Chrome/Chromium`，说明浏览器未就绪，Mermaid 会退化为普通代码块。
-- 若需要 canonical / og:url，在 `astro.config.mjs` 中设置 `site: 'https://你的域名'`。
+- 站点地址在 `astro.config.mjs` 的 `site` 中配置（当前 `https://junjiewang.top`），canonical、og:url、OG 图和 JSON-LD 都基于它生成。
+- 构建会生成 `sitemap-index.xml`、`robots.txt`（含 Sitemap 行）和 `rss.xml`；换域名时同步修改 `site` 即可。
 - 若 Chrome/Chromium 不在常见路径，可通过 `CHROME_PATH=/path/to/chrome npm run build` 指定。

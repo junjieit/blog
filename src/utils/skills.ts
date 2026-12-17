@@ -110,7 +110,7 @@ export async function readSkillFile(name: string, filePath: string): Promise<str
 
 export function getSkillFileUrl(name: string, filePath: string): string {
   const segments = [name, ...filePath.split('/')].map((segment) => encodeURIComponent(segment))
-  return `/skill/${segments.join('/')}`
+  return `/skill/${segments.join('/')}/`
 }
 
 export function formatFileSize(size: number): string {

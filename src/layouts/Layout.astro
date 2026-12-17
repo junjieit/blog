@@ -1,21 +1,34 @@
 ---
 import '../styles/global.css'
 import Analytics from '@vercel/analytics/astro'
+import { SITE_NAME, absoluteUrl, toIsoDate } from '../utils/seo'
 
 interface Props {
   title?: string
   description?: string
   type?: 'website' | 'article'
+  image?: string
+  publishedTime?: string | Date
+  tags?: string[]
+  jsonLd?: Record<string, unknown>
+  noindex?: boolean
 }
 
 const {
-  title = 'JunJie',
-  description = 'JunJie 的博客：前端、渲染优化、JavaScript、TypeScript、React 与运维笔记。',
+  title = SITE_NAME,
+  description = 'JunJie 的博客：前端与渲染优化笔记，以及可直接安装的 Agent Skills（Flutter 性能、WebView、CLI 调试、代码审查）。',
   type = 'website',
+  image = '/og-default.png',
+  publishedTime,
+  tags = [],
+  jsonLd,
+  noindex = false,
 } = Astro.props
 
-const pageTitle = title === 'JunJie' ? 'JunJie' : `${title} | JunJie`
+const pageTitle = title === SITE_NAME ? SITE_NAME : `${title} | ${SITE_NAME}`
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefined
+const imageUrl = absoluteUrl(image, Astro.site)
+const publishedIso = publishedTime ? toIsoDate(publishedTime) : undefined
 ---
 
 <!doctype html>
@@ -25,16 +38,32 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefin
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
+    <meta name="author" content={SITE_NAME} />
+    {noindex && <meta name="robots" content="noindex" />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     {canonical && <link rel="canonical" href={canonical.href} />}
+    <link rel="alternate" type="application/rss+xml" title={SITE_NAME} href="/rss.xml" />
     <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:locale" content="zh_CN" />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     {canonical && <meta property="og:url" content={canonical.href} />}
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={pageTitle} />
+    {publishedIso && <meta property="article:published_time" content={publishedIso} />}
+    {tags.map((tag) => <meta property="article:tag" content={tag} />)}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={imageUrl} />
     <meta name="theme-color" content="#54b7c5" />
     <meta name="generator" content={Astro.generator} />
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
     <Analytics />
   </head>
   <body class="flex min-h-screen flex-col">

@@ -3,11 +3,16 @@ import Header from '../components/Header.astro'
 import PostList from '../components/PostList.astro'
 import Layout from '../layouts/Layout.astro'
 import { getHomeEntries } from '../utils/posts'
+import { buildWebsiteJsonLd } from '../utils/seo'
 
 const entries = await getHomeEntries()
+const jsonLd = buildWebsiteJsonLd({
+  site: Astro.site,
+  description: 'JunJie 的博客：前端与渲染优化笔记，以及可直接安装的 Agent Skills。',
+})
 ---
 
-<Layout>
+<Layout jsonLd={jsonLd}>
   <Header mainClass="w-11/12 mx-auto md:w-6/12" />
   <main class="w-11/12 mx-auto md:w-6/12">
     <div class="flex mt-6 pb-4">
