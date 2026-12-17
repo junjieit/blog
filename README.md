@@ -63,8 +63,9 @@ categories: React
 
 ```text
 skills/
-  blog-post/SKILL.md
-  blog-deploy/SKILL.md
+  embedded-webview/SKILL.md
+  flutter-performance/SKILL.md
+  web-reference-probe/SKILL.md
 ```
 
 ```bash
@@ -72,10 +73,11 @@ skills/
 npx skills add junjieit/blog
 
 # 只装一个
-npx skills add junjieit/blog --skill blog-post
+npx skills add junjieit/blog --skill web-reference-probe
 ```
 
 - `SKILL.md` 的 frontmatter 必须有 `name` 和 `description`，正文从 `##` 开始。
+- 目录内可以带 `scripts/`、`references/` 等辅助文件供 Agent 使用；网站只把 `SKILL.md` 作为文章展示。
 - 构建时读取 `skills/*/SKILL.md`，按普通文章生成 `/article/<name>` 页面，标题取正文一级标题，描述取 frontmatter 的 `description`。
 - 首页列表顶部会多出一个 `Skills` 分组，条目和文章一样点击进入正文；不需要单独的 Skills 目录页。
 - 安装命令由构建时根据 `name` 生成，不需要写进 `SKILL.md`：打开 Skill 文章时，正文顶部会显示终端样式的 `npx skills add junjieit/blog --skill <name>`，带复制按钮。
