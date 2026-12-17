@@ -27,7 +27,19 @@ const skills = defineCollection({
     description: z.string(),
     license: z.string().optional(),
     metadata: z.record(z.string(), z.unknown()).optional(),
+    date: z.union([z.string(), z.date()]),
+    tags: z.union([z.string(), z.array(z.string())]).optional(),
+    categories: z.string().optional(),
   }),
 })
 
-export const collections = { posts, skills }
+const skillDocs = defineCollection({
+  loader: glob({
+    pattern: '**/*.md',
+    base: './skills',
+    generateId: ({ entry }) => entry.replace(/\.md$/, ''),
+  }),
+  schema: z.object({}),
+})
+
+export const collections = { posts, skills, skillDocs }

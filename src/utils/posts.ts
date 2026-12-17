@@ -1,6 +1,6 @@
 import { getCollection, type CollectionEntry } from 'astro:content'
 import { toDateString } from './date'
-import { getSkillTitle } from './skills'
+import { getSkillTags, getSkillTitle, type Skill } from './skills'
 
 export type Post = CollectionEntry<'posts'>
 
@@ -11,10 +11,17 @@ export interface PostSummary {
   href: string
 }
 
+export interface Entry extends PostSummary {
+  date: string | Date
+  kind: 'post' | 'skill'
+  tags: string[]
+  category?: string
+}
+
 interface TagGroup {
   key: string
   count: number
-  posts: Post[]
+  entries: Entry[]
   names: Map<string, number>
 }
 
@@ -22,7 +29,7 @@ export interface TagInfo {
   key: string
   name: string
   count: number
-  posts: Post[]
+  entries: Entry[]
 }
 
 export function sortPosts(posts: Post[]): Post[] {
@@ -31,15 +38,18 @@ export function sortPosts(posts: Post[]): Post[] {
   )
 }
 
+export function sortEntries<T extends { date: string | Date; title: string }>(entries: T[]): T[] {
+  return [...entries].sort(
+    (a, b) =>
+      toDateString(b.date).localeCompare(toDateString(a.date)) ||
+      a.title.localeCompare(b.title, 'zh-CN'),
+  )
+}
+
 export async function getSortedPosts(category?: string): Promise<Post[]> {
   const posts = await getCollection('posts')
   const filtered = category ? posts.filter((post) => post.data.categories === category) : posts
   return sortPosts(filtered)
-}
-
-export async function getCategoryList(): Promise<string[]> {
-  const posts = await getCollection('posts')
-  return [...new Set(posts.map((post) => post.data.categories))].sort()
 }
 
 export function getPostUrl(id: string): string {
@@ -70,21 +80,59 @@ export function getTagUrl(tag: string): string {
   return `/tag/${encodeURIComponent(tag.trim().toLowerCase())}`
 }
 
+function postToEntry(post: Post): Entry {
+  return {
+    id: post.id,
+    title: post.data.title,
+    date: post.data.date,
+    href: getPostUrl(post.id),
+    kind: 'post',
+    tags: getPostTags(post),
+    category: post.data.categories,
+  }
+}
+
+function skillToEntry(skill: Skill): Entry {
+  return {
+    id: skill.id,
+    title: getSkillTitle(skill),
+    date: skill.data.date,
+    href: getPostUrl(skill.id),
+    kind: 'skill',
+    tags: getSkillTags(skill),
+    category: skill.data.categories,
+  }
+}
+
+/** 文章和 Skill 放在一起，按日期倒序。 */
+export async function getAllEntries(): Promise<Entry[]> {
+  const [posts, skills] = await Promise.all([getCollection('posts'), getCollection('skills')])
+  return sortEntries([...posts.map(postToEntry), ...skills.map(skillToEntry)])
+}
+
+export async function getCategoryList(): Promise<string[]> {
+  const entries = await getAllEntries()
+  const categories = entries
+    .map((entry) => entry.category)
+    .filter((category): category is string => Boolean(category))
+  return [...new Set(categories)].sort()
+}
+
 export async function getTagIndex(): Promise<TagInfo[]> {
-  const posts = await getCollection('posts')
+  const entries = await getAllEntries()
   const groups = new Map<string, TagGroup>()
 
-  for (const post of posts) {
-    for (const tag of new Set(getPostTags(post))) {
+  for (const entry of entries) {
+    for (const tag of new Set(entry.tags)) {
       const key = tag.toLowerCase()
       const group = groups.get(key) ?? {
         key,
         count: 0,
-        posts: [],
+        entries: [],
         names: new Map<string, number>(),
       }
       group.count += 1
-      group.posts.push(post)
+      group.entries.push(entry)
       group.names.set(tag, (group.names.get(tag) ?? 0) + 1)
       groups.set(key, group)
     }
@@ -95,7 +143,7 @@ export async function getTagIndex(): Promise<TagInfo[]> {
       key: group.key,
       name: [...group.names.entries()].sort((a, b) => b[1] - a[1])[0][0],
       count: group.count,
-      posts: sortPosts(group.posts),
+      entries: sortEntries(group.entries),
     }))
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'zh-CN'))
 }
@@ -122,15 +170,11 @@ export async function getRelatedPosts(post: Post, limit = 3): Promise<Post[]> {
 }
 
 export async function getCategoryEntries(category: string): Promise<PostSummary[]> {
-  const posts = await getSortedPosts(category)
-  return posts.map(toPostSummary)
+  const entries = await getAllEntries()
+  return entries.filter((entry) => entry.category === category)
 }
 
 export async function getHomeEntries(): Promise<PostSummary[]> {
-  const [posts, skills] = await Promise.all([getCollection('posts'), getCollection('skills')])
-  const skillEntries: PostSummary[] = skills
-    .map((skill) => ({ id: skill.id, title: getSkillTitle(skill), href: getPostUrl(skill.id) }))
-    .sort((a, b) => a.title.localeCompare(b.title, 'zh-CN'))
-
-  return [...skillEntries, ...sortPosts(posts).map(toPostSummary)]
+  const entries = await getAllEntries()
+  return entries.map(({ id, title, date, href }) => ({ id, title, date, href }))
 }

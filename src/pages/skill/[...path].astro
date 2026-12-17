@@ -1,0 +1,73 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content'
+import Header from '../../components/Header.astro'
+import SkillCode from '../../components/SkillCode.astro'
+import SkillDoc from '../../components/SkillDoc.astro'
+import Layout from '../../layouts/Layout.astro'
+import { getPostUrl } from '../../utils/posts'
+import { getSkillFiles, getSkillTitle, readSkillFile, type SkillFile } from '../../utils/skills'
+
+type SkillEntry = CollectionEntry<'skills'>
+
+interface FileProps {
+  skill: SkillEntry
+  file: SkillFile
+  doc?: CollectionEntry<'skillDocs'>
+  content?: string
+}
+
+export async function getStaticPaths() {
+  const [skills, docs] = await Promise.all([getCollection('skills'), getCollection('skillDocs')])
+  const docsById = new Map(
+    docs.filter((doc) => !doc.id.endsWith('/SKILL')).map((doc) => [doc.id, doc]),
+  )
+  const paths: { params: { path: string }; props: FileProps }[] = []
+
+  for (const skill of skills) {
+    for (const file of await getSkillFiles(skill.id)) {
+      const route = `${skill.id}/${file.path}`
+      if (file.kind === 'markdown') {
+        const doc = docsById.get(route.replace(/\.md$/, ''))
+        if (doc) paths.push({ params: { path: route }, props: { skill, file, doc } })
+      } else {
+        const content = await readSkillFile(skill.id, file.path)
+        paths.push({ params: { path: route }, props: { skill, file, content } })
+      }
+    }
+  }
+
+  return paths
+}
+
+const { skill, file, doc, content } = Astro.props as FileProps
+const skillTitle = getSkillTitle(skill)
+const skillUrl = getPostUrl(skill.id)
+---
+
+<Layout title={`${file.name} · ${skillTitle}`} description={`${skillTitle} 中的 ${file.path}`}>
+  <Header
+    title={file.name}
+    eyebrow={skillTitle}
+    titleHref={skillUrl}
+    backHref={skillUrl}
+    mainClass="w-11/12 max-w-4xl mx-auto pt-4"
+    showBack
+  />
+  <main class="w-11/12 max-w-4xl mx-auto pb-12">
+    <nav aria-label="面包屑" class="mt-5 flex flex-wrap items-center gap-1 text-sm">
+      <a href={skillUrl} class="text-[var(--link)] hover:underline">
+        ← {skillTitle}
+      </a>
+      <span class="text-[var(--muted)]" aria-hidden="true">
+        /
+      </span>
+      <span class="font-mono break-all text-[var(--muted)]">{file.path}</span>
+    </nav>
+    {doc && (
+      <div class="mt-4">
+        <SkillDoc doc={doc} />
+      </div>
+    )}
+    {content !== undefined && <SkillCode file={file} content={content} />}
+  </main>
+</Layout>

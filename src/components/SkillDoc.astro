@@ -1,0 +1,14 @@
+---
+import { render, type CollectionEntry } from 'astro:content'
+
+interface Props {
+  doc: CollectionEntry<'skillDocs'>
+}
+
+const { doc } = Astro.props
+const { Content } = await render(doc)
+---
+
+<article class="article-content">
+  <Content />
+</article>

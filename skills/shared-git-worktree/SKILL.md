@@ -1,23 +1,14 @@
 ---
 name: shared-git-worktree
-description: 同一个 Git 工作区里还有其他会话、代理或人在同时改代码时使用；覆盖如何判断、哪些 git 操作绝对不能做、用独立 worktree 做 A/B 基线和验证、只暂存并提交自己的改动（包括和别人混在同一个文件里的情况）、误操作后的恢复，以及删 stash 或 worktree 前的核对。git status 里出现自己没改过的文件时也要先读。
+description: 同一个 Git 工作区里还有其他会话、代理或人在同时改代码时使用：只暂存并提交自己的改动（包括和别人混在同一个文件里的情况）、用独立 worktree 做基线和验证、不小心 stash 或覆盖了别人改动后的恢复，以及删 stash 或 worktree 前的核对。git status 里出现自己没改过的文件时先读。
+date: 2026-12-17 17:30:00
+tags: [Git, AI 协作]
+categories: 工程实践
 ---
 
 # 在共享工作区里安全地改代码、提交
 
-核心原则：**工作区里不属于你的改动，一行都不要动。** 别人的未提交改动没有任何备份，一个 `stash` 或 `checkout` 就可能让它消失，或者让对方在被还原的文件上继续写，产生更难收拾的混乱。
-
-## 何时使用
-
-- `git status` 里出现你没改过的文件，或你改过的文件里有不认识的改动。
-- 用户提到有别的会话、子代理或同事在同一个目录工作。
-- 需要“改前 vs 改后”的对比基线、要提交、要清理 stash 或 worktree 时。
-
-## 不能在共享工作区做的操作
-
-- `git stash`、`git checkout -- <文件>`、`git restore`、`git reset --hard`、`git clean`、`git rebase`、切换分支。
-- `git add -A`、`git add .`、`git commit -a`：会把别人的改动一起提交。
-- 用“先撤掉改动、构建基线、再恢复”的方式做 A/B。
+**工作区里不属于你的改动，一行都不要动。** 别人的未提交改动没有备份：不要用 `stash`、`checkout -- <文件>`、`restore`、`reset --hard`、`clean`、`rebase` 或切换分支；不要用 `git add -A`、`git add .`、`commit -a`；要基线就另开 worktree，不要“先撤掉改动、构建、再恢复”。
 
 ## 步骤
 
@@ -47,6 +38,7 @@ description: 同一个 Git 工作区里还有其他会话、代理或人在同�
    - `git diff --cached --stat` 和 `git diff --cached` 里只有自己的内容。
    - 混合文件的暂存内容，和你在独立 worktree 里验证过的版本逐字节一致：`cmp` 或比较排序后的增删行。
    - `git log -1` 确认 HEAD 没被别人移动过。如果动过，在新 HEAD 上重新生成索引内容。
+   - 用循环批量比较时，注意 zsh 默认不按空格拆分变量，`for f in $list` 会把整串当成一个路径，结果看起来“全部一致”。用数组，或放进 `bash -c '…'` 里跑。
 5. **提交后核对，并通知对方。**
    - `git diff HEAD -- <混合文件>` 里应该只剩别人的块。
    - 告诉同时工作的会话：HEAD 已经前进到哪个提交，它暂存混合文件时要以新 HEAD 为基础。
@@ -69,9 +61,3 @@ description: 同一个 Git 工作区里还有其他会话、代理或人在同�
 
 - **删 stash 前**：运行 `scripts/stash_landed.sh stash@{n}`，确认里面新增的每一行都已经在 HEAD 里。缺失的行要能逐条解释（例如后来有意替换掉的写法）；解释不了就不删。
 - **删 worktree 前**：逐个文件确认它里面的改动已经包含在某个提交里（`cmp <文件> <(git show <提交>:<路径>)`），再 `git worktree remove --force <路径>` 和 `git worktree prune`。不要删别人建的 worktree。
-
-## Shell 里的坑
-
-- **zsh 默认不按空格拆分变量**：`for f in $list` 会把整串当成一个值，结果看起来“全部通过”。用数组，或者 `bash -c '…'`。
-- **`pkill -f` 会匹配到自己。** 同一条命令行里只要出现了被匹配的字符串（哪怕是启动那个进程的部分），执行 `pkill` 的 shell 就会把自己杀掉，表现为命令中途退出（exit 144）。用 `pgrep -f '[x]xx'` 拿到 PID 再 `kill`，并且不要和启动命令写在同一条命令行里。
-- **`set -e` 管不住 `a && b && c` 这种链式命令**：中间一步失败不会退出脚本，后面依赖它的步骤也被跳过了。关键步骤分开写，并检查返回值。

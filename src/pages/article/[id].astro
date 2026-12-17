@@ -2,11 +2,12 @@
 import { getCollection, render } from 'astro:content'
 import Header from '../../components/Header.astro'
 import InstallCommand from '../../components/InstallCommand.astro'
+import SkillFiles from '../../components/SkillFiles.astro'
 import Toc from '../../components/Toc.astro'
 import Layout from '../../layouts/Layout.astro'
 import { toDateString } from '../../utils/date'
 import { getPostTags, getPostUrl, getRelatedPosts, getTagUrl } from '../../utils/posts'
-import { getInstallCommand, getSkillTitle } from '../../utils/skills'
+import { getInstallCommand, getSkillFiles, getSkillTags, getSkillTitle } from '../../utils/skills'
 
 export async function getStaticPaths() {
   const [posts, skills] = await Promise.all([getCollection('posts'), getCollection('skills')])
@@ -34,8 +35,9 @@ const title = post ? post.data.title : getSkillTitle(skill!)
 const description = post
   ? `${post.data.title}（${toDateString(post.data.date)}）`
   : skill!.data.description
-const postTags = post ? getPostTags(post) : []
+const postTags = post ? getPostTags(post) : skill ? getSkillTags(skill) : []
 const related = post ? await getRelatedPosts(post) : []
+const skillFiles = skill ? await getSkillFiles(skill.id) : []
 ---
 
 <Layout title={title} description={description} type="article">
@@ -49,8 +51,9 @@ const related = post ? await getRelatedPosts(post) : []
           )}
           <Content />
         </article>
+        {skill && skillFiles.length > 0 && <SkillFiles skill={skill.id} files={skillFiles} />}
         {postTags.length > 0 && (
-          <div class="flex flex-wrap items-center gap-2">
+          <div class="mt-8 flex flex-wrap items-center gap-2">
             <span class="text-sm text-[var(--muted)]">标签</span>
             {postTags.map((tag) => (
               <a href={getTagUrl(tag)} class="tag-pill">

@@ -2,7 +2,7 @@
 import Header from '../../components/Header.astro'
 import PostList from '../../components/PostList.astro'
 import Layout from '../../layouts/Layout.astro'
-import { getTagIndex, toPostSummary, type TagInfo } from '../../utils/posts'
+import { getTagIndex, type TagInfo } from '../../utils/posts'
 
 export async function getStaticPaths() {
   const tags = await getTagIndex()
@@ -14,7 +14,6 @@ interface Props {
 }
 
 const { tag } = Astro.props
-const entries = tag.posts.map(toPostSummary)
 ---
 
 <Layout title={`标签：${tag.name}`} description={`标签「${tag.name}」下的全部文章`}>
@@ -22,7 +21,7 @@ const entries = tag.posts.map(toPostSummary)
   <main class="w-11/12 mx-auto md:w-6/12">
     <p class="mt-5 text-sm text-[var(--muted)]">共 {tag.count} 篇文章</p>
     <div class="flex mt-2 pb-4">
-      <PostList entries={entries} />
+      <PostList entries={tag.entries} />
     </div>
   </main>
 </Layout>

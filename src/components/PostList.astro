@@ -8,7 +8,7 @@ interface Props {
 
 const { entries } = Astro.props
 
-const groupOf = (entry: PostSummary) => (entry.date ? String(getYear(entry.date)) : 'Skills')
+const groupOf = (entry: PostSummary) => (entry.date ? String(getYear(entry.date)) : '其他')
 ---
 
 <div class="flex-1">

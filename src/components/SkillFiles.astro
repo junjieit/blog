@@ -1,0 +1,33 @@
+---
+import { formatFileSize, getSkillFileUrl, type SkillFile } from '../utils/skills'
+
+interface Props {
+  skill: string
+  files: SkillFile[]
+}
+
+const { skill, files } = Astro.props
+const labelOf = (file: SkillFile) =>
+  file.kind === 'markdown' ? 'MD' : (file.lang ?? 'TXT').toUpperCase()
+---
+
+<section class="mt-12 border-t border-[var(--border)] pt-6">
+  <h2 class="text-lg font-semibold">Skill 文件</h2>
+  <p class="mt-1 text-sm text-[var(--muted)]">这个 Skill 自带的文档和脚本，点击查看内容。</p>
+  <ul class="mt-4 divide-y divide-[var(--border)] overflow-hidden rounded-xl border border-[var(--border)]">
+    {files.map((file) => (
+      <li>
+        <a
+          href={getSkillFileUrl(skill, file.path)}
+          class="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-[var(--inline-code-bg)]"
+        >
+          <span class="w-12 shrink-0 text-center text-[10px] font-semibold tracking-wide text-[var(--muted)]">
+            {labelOf(file)}
+          </span>
+          <span class="min-w-0 flex-1 font-mono text-[13px] break-all">{file.path}</span>
+          <span class="shrink-0 text-xs text-[var(--muted)]">{formatFileSize(file.size)}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>
